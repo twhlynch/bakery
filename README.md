@@ -19,10 +19,15 @@ Collection of Pi extensions.
 
 ## Packages
 
-| Package   | Purpose                              |
-| --------- | ------------------------------------ |
-| [cd](#cd) | Change a session's working directory |
+| Package               | Purpose                              |
+| --------------------- | ------------------------------------ |
+| [cd](#cd)             | Change a session's working directory |
+| [vim-quit](#vim-quit) | Vim-style quit                       |
 
 ### cd
 
 `/cd <path>` forks the session into another directory.
+
+### vim-quit
+
+Enter `:q` as a prompt to exit.

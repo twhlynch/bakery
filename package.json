@@ -7,7 +7,8 @@
 	},
 	"pi": {
 		"extensions": [
-			"./packages/cd/index.ts"
+			"./packages/cd/index.ts",
+			"./packages/vim-quit/index.ts"
 		]
 	},
 	"peerDependencies": {
