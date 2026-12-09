@@ -25,6 +25,7 @@ Collection of Pi extensions.
 | [vim-quit](#vim-quit)                       | Vim-style quit                       |
 | [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings  |
 | [thinking](#thinking)                       | Random "Thinking" spinner messages   |
+| [thinking-timer](#thinking-timer)           | Elapsed request timer                |
 
 ### cd
 
@@ -48,3 +49,7 @@ Allows slash-commands in `keybindings.json`, for example:
 
 Random Claude-like thinking messages each turn instead of the default
 `Thinking...`.
+
+### thinking-timer
+
+Displays total request time beside the spinner, including tools and retries.
