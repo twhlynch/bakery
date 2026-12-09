@@ -14,7 +14,8 @@
 			"./packages/thinking-timer/index.ts",
 			"./packages/copy-button/index.ts",
 			"./packages/delta/index.ts",
-			"./packages/bash-highlight/index.ts"
+			"./packages/bash-highlight/index.ts",
+			"./packages/tmux-images/index.ts"
 		]
 	},
 	"peerDependencies": {

@@ -29,6 +29,7 @@ Collection of Pi extensions.
 | [copy-button](#copy-button)                 | Message and code-block copy buttons       |
 | [delta](#delta)                             | Edit tool patch rendering                 |
 | [bash-highlight](#bash-highlight)           | Shell highlighting and embedded languages |
+| [tmux-images](#tmux-images)                 | Inline Kitty images in tmux               |
 
 ### cd
 
@@ -79,3 +80,9 @@ snippets support.
 > [syntax](packages/bash-highlight/assets/bat/syntaxes/PiBash.sublime-syntax) to
 > a private bat cache, symlinking the user config into
 > `${XDG_CACHE_HOME:-~/.cache}/pi-bakery/bash-highlight/`.
+
+### tmux-images
+
+Fixes images not working within tmux with cell placeholders.
+
+> Requires Kitty graphics support and `set -g allow-passthrough on` in tmux.
