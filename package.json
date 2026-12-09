@@ -15,7 +15,8 @@
 			"./packages/copy-button/index.ts",
 			"./packages/delta/index.ts",
 			"./packages/bash-highlight/index.ts",
-			"./packages/tmux-images/index.ts"
+			"./packages/tmux-images/index.ts",
+			"./packages/context-tokens/index.ts"
 		]
 	},
 	"peerDependencies": {

@@ -30,6 +30,7 @@ Collection of Pi extensions.
 | [delta](#delta)                             | Edit tool patch rendering                 |
 | [bash-highlight](#bash-highlight)           | Shell highlighting and embedded languages |
 | [tmux-images](#tmux-images)                 | Inline Kitty images in tmux               |
+| [context-tokens](#context-tokens)           | Context usage as token counts             |
 
 ### cd
 
@@ -86,3 +87,8 @@ snippets support.
 Fixes images not working within tmux with cell placeholders.
 
 > Requires Kitty graphics support and `set -g allow-passthrough on` in tmux.
+
+### context-tokens
+
+Shows used context tokens in the footer, e.g. `128k/200k` instead of
+`64.0%/200k`.
