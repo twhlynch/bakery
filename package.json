@@ -28,8 +28,9 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
+		"test": "tsx --test lib/*.test.ts",
 		"format:check": "prettier --check .",
 		"format": "prettier --write .",
-		"check": "npm run typecheck && npm run format:check"
+		"check": "npm run typecheck && npm test && npm run format:check"
 	}
 }
