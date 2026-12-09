@@ -12,7 +12,8 @@
 			"./packages/command-keybindings/index.ts",
 			"./packages/thinking/index.ts",
 			"./packages/thinking-timer/index.ts",
-			"./packages/copy-button/index.ts"
+			"./packages/copy-button/index.ts",
+			"./packages/delta/index.ts"
 		]
 	},
 	"peerDependencies": {
