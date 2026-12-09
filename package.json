@@ -1,0 +1,28 @@
+{
+	"name": "@bakery/extensions",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=22.19.0"
+	},
+	"pi": {
+		"extensions": []
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-coding-agent": "*",
+		"@earendil-works/pi-tui": "*"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-coding-agent": "1.7.0",
+		"@earendil-works/pi-tui": "1.7.0",
+		"@types/node": "^22.19.0",
+		"prettier": "^3.6.2",
+		"tsx": "^4.21.0",
+		"typescript": "^5.9.3"
+	},
+	"scripts": {
+		"format:check": "prettier --check .",
+		"format": "prettier --write .",
+		"check": "npm run format:check"
+	}
+}
