@@ -13,7 +13,8 @@
 			"./packages/thinking/index.ts",
 			"./packages/thinking-timer/index.ts",
 			"./packages/copy-button/index.ts",
-			"./packages/delta/index.ts"
+			"./packages/delta/index.ts",
+			"./packages/bash-highlight/index.ts"
 		]
 	},
 	"peerDependencies": {
@@ -30,7 +31,7 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
-		"test": "tsx --test lib/*.test.ts",
+		"test": "tsx --test lib/*.test.ts packages/*/tests/*.test.ts",
 		"format:check": "prettier --check .",
 		"format": "prettier --write .",
 		"check": "npm run typecheck && npm test && npm run format:check"

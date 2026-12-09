@@ -19,15 +19,16 @@ Collection of Pi extensions.
 
 ## Packages
 
-| Package                                     | Purpose                              |
-| ------------------------------------------- | ------------------------------------ |
-| [cd](#cd)                                   | Change a session's working directory |
-| [vim-quit](#vim-quit)                       | Vim-style quit                       |
-| [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings  |
-| [thinking](#thinking)                       | Random "Thinking" spinner messages   |
-| [thinking-timer](#thinking-timer)           | Elapsed request timer                |
-| [copy-button](#copy-button)                 | Message and code-block copy buttons  |
-| [delta](#delta)                             | Edit tool patch rendering            |
+| Package                                     | Purpose                                   |
+| ------------------------------------------- | ----------------------------------------- |
+| [cd](#cd)                                   | Change a session's working directory      |
+| [vim-quit](#vim-quit)                       | Vim-style quit                            |
+| [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings       |
+| [thinking](#thinking)                       | Random "Thinking" spinner messages        |
+| [thinking-timer](#thinking-timer)           | Elapsed request timer                     |
+| [copy-button](#copy-button)                 | Message and code-block copy buttons       |
+| [delta](#delta)                             | Edit tool patch rendering                 |
+| [bash-highlight](#bash-highlight)           | Shell highlighting and embedded languages |
 
 ### cd
 
@@ -68,3 +69,13 @@ Hover to show a copy button for messages and markdown code blocks in messages.
 Uses `delta` for asynchronous edit tool patch rendering.
 
 > Requires `delta` installed.
+
+### bash-highlight
+
+Uses `bat` to highlight bash tool calls including custom heredoc and nested code
+snippets support.
+
+> Requires `bat`. Automatically adds the bundled
+> [syntax](packages/bash-highlight/assets/bat/syntaxes/PiBash.sublime-syntax) to
+> a private bat cache, symlinking the user config into
+> `${XDG_CACHE_HOME:-~/.cache}/pi-bakery/bash-highlight/`.
