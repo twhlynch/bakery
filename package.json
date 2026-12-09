@@ -9,7 +9,8 @@
 		"extensions": [
 			"./packages/cd/index.ts",
 			"./packages/vim-quit/index.ts",
-			"./packages/command-keybindings/index.ts"
+			"./packages/command-keybindings/index.ts",
+			"./packages/thinking/index.ts"
 		]
 	},
 	"peerDependencies": {

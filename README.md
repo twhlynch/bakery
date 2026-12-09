@@ -24,6 +24,7 @@ Collection of Pi extensions.
 | [cd](#cd)                                   | Change a session's working directory |
 | [vim-quit](#vim-quit)                       | Vim-style quit                       |
 | [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings  |
+| [thinking](#thinking)                       | Random "Thinking" spinner messages   |
 
 ### cd
 
@@ -42,3 +43,8 @@ Allows slash-commands in `keybindings.json`, for example:
 	"/reload": ["ctrl+alt+r"]
 }
 ```
+
+### thinking
+
+Random Claude-like thinking messages each turn instead of the default
+`Thinking...`.
