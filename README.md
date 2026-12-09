@@ -26,6 +26,7 @@ Collection of Pi extensions.
 | [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings  |
 | [thinking](#thinking)                       | Random "Thinking" spinner messages   |
 | [thinking-timer](#thinking-timer)           | Elapsed request timer                |
+| [copy-button](#copy-button)                 | Message and code-block copy buttons  |
 
 ### cd
 
@@ -53,3 +54,10 @@ Random Claude-like thinking messages each turn instead of the default
 ### thinking-timer
 
 Displays total request time beside the spinner, including tools and retries.
+
+### copy-button
+
+Hover to show a copy button for messages and markdown code blocks in messages.
+
+> Requires fullscreen mouse support and a working clipboard backend, such as
+> `wl-copy` on Wayland.
