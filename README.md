@@ -19,10 +19,11 @@ Collection of Pi extensions.
 
 ## Packages
 
-| Package               | Purpose                              |
-| --------------------- | ------------------------------------ |
-| [cd](#cd)             | Change a session's working directory |
-| [vim-quit](#vim-quit) | Vim-style quit                       |
+| Package                                     | Purpose                              |
+| ------------------------------------------- | ------------------------------------ |
+| [cd](#cd)                                   | Change a session's working directory |
+| [vim-quit](#vim-quit)                       | Vim-style quit                       |
+| [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings  |
 
 ### cd
 
@@ -31,3 +32,13 @@ Collection of Pi extensions.
 ### vim-quit
 
 Enter `:q` as a prompt to exit.
+
+### command-keybindings
+
+Allows slash-commands in `keybindings.json`, for example:
+
+```json
+{
+	"/reload": ["ctrl+alt+r"]
+}
+```
