@@ -18,3 +18,11 @@ Collection of Pi extensions.
 ```
 
 ## Packages
+
+| Package   | Purpose                              |
+| --------- | ------------------------------------ |
+| [cd](#cd) | Change a session's working directory |
+
+### cd
+
+`/cd <path>` forks the session into another directory.

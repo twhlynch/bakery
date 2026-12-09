@@ -6,7 +6,9 @@
 		"node": ">=22.19.0"
 	},
 	"pi": {
-		"extensions": []
+		"extensions": [
+			"./packages/cd/index.ts"
+		]
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-coding-agent": "*",
@@ -21,8 +23,9 @@
 		"typescript": "^5.9.3"
 	},
 	"scripts": {
+		"typecheck": "tsc --noEmit",
 		"format:check": "prettier --check .",
 		"format": "prettier --write .",
-		"check": "npm run format:check"
+		"check": "npm run typecheck && npm run format:check"
 	}
 }
