@@ -16,7 +16,8 @@
 			"./packages/delta/index.ts",
 			"./packages/bash-highlight/index.ts",
 			"./packages/tmux-images/index.ts",
-			"./packages/context-tokens/index.ts"
+			"./packages/context-tokens/index.ts",
+			"./packages/btw/index.ts"
 		]
 	},
 	"peerDependencies": {

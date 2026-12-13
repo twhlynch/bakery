@@ -31,6 +31,7 @@ Collection of Pi extensions.
 | [bash-highlight](#bash-highlight)           | Shell highlighting and embedded languages |
 | [tmux-images](#tmux-images)                 | Inline Kitty images in tmux               |
 | [context-tokens](#context-tokens)           | Context usage as token counts             |
+| [btw](#btw)                                 | Ephemeral background side questions       |
 
 ### cd
 
@@ -92,3 +93,8 @@ Fixes images not working within tmux with cell placeholders.
 
 Shows used context tokens in the footer, e.g. `128k/200k` instead of
 `64.0%/200k`.
+
+### btw
+
+`/btw <question>` asks a one-shot side question using the last turn's context in
+a popup window.
