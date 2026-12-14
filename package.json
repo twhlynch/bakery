@@ -17,7 +17,8 @@
 			"./packages/bash-highlight/index.ts",
 			"./packages/tmux-images/index.ts",
 			"./packages/context-tokens/index.ts",
-			"./packages/btw/index.ts"
+			"./packages/btw/index.ts",
+			"./packages/todo/index.ts"
 		]
 	},
 	"peerDependencies": {

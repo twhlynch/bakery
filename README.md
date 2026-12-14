@@ -32,6 +32,7 @@ Collection of Pi extensions.
 | [tmux-images](#tmux-images)                 | Inline Kitty images in tmux               |
 | [context-tokens](#context-tokens)           | Context usage as token counts             |
 | [btw](#btw)                                 | Ephemeral background side questions       |
+| [todo](#todo)                               | Session todos with a live popup           |
 
 ### cd
 
@@ -98,3 +99,7 @@ Shows used context tokens in the footer, e.g. `128k/200k` instead of
 
 `/btw <question>` asks a one-shot side question using the last turn's context in
 a popup window.
+
+### todo
+
+`todo` tool for session local task management and `/todos` UI.
