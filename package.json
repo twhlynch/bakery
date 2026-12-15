@@ -10,6 +10,7 @@
 			"./packages/cd/index.ts",
 			"./packages/vim-quit/index.ts",
 			"./packages/command-keybindings/index.ts",
+			"./packages/input-history/index.ts",
 			"./packages/thinking/index.ts",
 			"./packages/thinking-timer/index.ts",
 			"./packages/copy-button/index.ts",

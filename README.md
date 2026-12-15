@@ -24,6 +24,7 @@ Collection of Pi extensions.
 | [cd](#cd)                                   | Change a session's working directory      |
 | [vim-quit](#vim-quit)                       | Vim-style quit                            |
 | [command-keybindings](#command-keybindings) | Slash-command shortcuts in settings       |
+| [input-history](#input-history)             | Session-local message and command history |
 | [thinking](#thinking)                       | Random "Thinking" spinner messages        |
 | [thinking-timer](#thinking-timer)           | Elapsed request timer                     |
 | [copy-button](#copy-button)                 | Message and code-block copy buttons       |
@@ -49,6 +50,22 @@ Allows slash-commands in `keybindings.json`, for example:
 ```json
 {
 	"/reload": ["ctrl+alt+r"]
+}
+```
+
+### input-history
+
+Restores Up/Down editor history after `/reload` or resuming a session, including
+slash commands, shell commands, and raw skill/template invocations. Retains the
+latest 1,000 distinct inputs.
+
+Exclude exact inputs in Pi's `settings.json`:
+
+```json
+{
+	"inputHistory": {
+		"ignore": ["/reload"]
+	}
 }
 ```
 
