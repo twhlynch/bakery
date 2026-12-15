@@ -19,10 +19,12 @@ import {
 	virtualImageUpload,
 	wrapKitty,
 } from "../../lib/kitty-placeholders.js";
+import { needsTmuxPassthrough } from "../../lib/tmux-passthrough.js";
 
 type Preview = { nativeTransmission: string; transmission: string; placeholderLines: string[] };
 
-// Requires a Unicode-placeholder-capable terminal and `allow-passthrough all` in tmux.
+// Requires Unicode placeholders and native Kitty forwarding through any
+// intermediary terminal. Direct tmux connections also require passthrough.
 export default function (pi: ExtensionAPI) {
 	let cleanup: (() => void) | undefined;
 	let ui: TUI | undefined;
@@ -35,25 +37,40 @@ export default function (pi: ExtensionAPI) {
 	const ownedImageIds = new Set<number>();
 
 	pi.on("session_start", (_event, ctx) => {
-		if (ctx.mode !== "tui" || !process.env.TMUX || cleanup) return;
+		if (ctx.mode !== "tui" || cleanup) {
+			return;
+		}
 
 		const settings = pi.getSettings() as { terminal?: { images?: string | boolean } };
 		const configuredProtocol = settings.terminal?.images;
 		const previousProtocol = process.env.PI_IMAGE_PROTOCOL;
-		const effectiveProtocol =
-			configuredProtocol !== undefined && configuredProtocol !== "auto"
-				? configuredProtocol
-				: previousProtocol?.toLowerCase();
+		let effectiveProtocol: string | boolean | undefined = previousProtocol?.toLowerCase();
+		if (configuredProtocol !== undefined && configuredProtocol !== "auto") {
+			effectiveProtocol = configuredProtocol;
+		}
 		if (
 			effectiveProtocol === false ||
 			effectiveProtocol === "none" ||
 			effectiveProtocol === "0" ||
 			effectiveProtocol === "iterm2"
-		)
+		) {
 			return;
+		}
 
 		const knownOuterTerminal = process.env.GHOSTTY_RESOURCES_DIR || process.env.KITTY_WINDOW_ID;
-		if (!knownOuterTerminal && effectiveProtocol !== "kitty") return;
+		if (!knownOuterTerminal && effectiveProtocol !== "kitty" && getCapabilities().images !== "kitty") {
+			return;
+		}
+
+		const directTmux = needsTmuxPassthrough();
+		const wrapImage = (sequence: string) => {
+			if (directTmux) {
+				return wrapKitty(sequence);
+			}
+
+			// Forwarding terminals own the wrapping for their outer connection.
+			return sequence;
+		};
 
 		process.env.PI_IMAGE_PROTOCOL = "kitty";
 		resetCapabilitiesCache();
@@ -66,53 +83,69 @@ export default function (pi: ExtensionAPI) {
 		const render: typeof originalRender = function (this: Image, width) {
 			// Pi still handles decoding, PNG conversion, dimensions, scaling, and image IDs.
 			const nativeLines = originalRender.call(this, Math.min(width, MAX_IMAGE_CELLS + 2));
-			if (getCapabilities().images !== "kitty") return nativeLines;
+			if (getCapabilities().images !== "kitty") {
+				return nativeLines;
+			}
 
 			const id = this.getImageId();
 			const nativeTransmission = nativeLines[0] ?? "";
 			const size = kittyImageSize(nativeTransmission);
-			if (!id || !size) return nativeLines;
+			if (!id || !size) {
+				return nativeLines;
+			}
 
 			let preview = componentPreviews.get(this);
 			if (preview?.nativeTransmission !== nativeTransmission) {
 				preview = {
 					nativeTransmission,
-					transmission: virtualImageUpload(nativeTransmission),
+					transmission: virtualImageUpload(nativeTransmission, wrapImage),
 					placeholderLines: placeholderRows(id, size.columns, size.rows),
 				};
 				componentPreviews.set(this, preview);
 			}
 
-			if (previewsById.get(id)?.deref() !== preview) previewsById.set(id, new WeakRef(preview));
+			if (previewsById.get(id)?.deref() !== preview) {
+				previewsById.set(id, new WeakRef(preview));
+			}
 			return preview.placeholderLines;
 		};
 
 		const write: typeof originalWrite = function (this: ProcessTerminal, data) {
 			lastTerminal = this;
-			if (data.includes("\x1b[?1049h")) uploadedPreviews.clear();
+			if (data.includes("\x1b[?1049h")) {
+				uploadedPreviews.clear();
+			}
 
 			const output = data.replace(OUTPUT_TOKEN, (token) => {
-				if (token.startsWith("\x1bPtmux;")) return token;
+				if (token.startsWith("\x1bPtmux;")) {
+					return token;
+				}
 
 				if (token.startsWith("\x1b_G")) {
 					const controls = kittyControls(token);
 					if (controls.a === "d" && (controls.d === "i" || controls.d === "I")) {
 						const id = Number(controls.i);
 						uploadedPreviews.delete(id);
-						if (controls.d === "I") ownedImageIds.delete(id);
+						if (controls.d === "I") {
+							ownedImageIds.delete(id);
+						}
 					}
-					return wrapKitty(token);
+					return wrapImage(token);
 				}
 
 				if (token.startsWith("\x1b[")) {
 					foreground = foregroundAfter(token, foreground);
 					return token;
 				}
-				if (!token.startsWith(PLACEHOLDER)) return token;
+				if (!token.startsWith(PLACEHOLDER)) {
+					return token;
+				}
 
 				const id = placeholderImageId(token, foreground);
 				const preview = id === undefined ? undefined : previewsById.get(id)?.deref();
-				if (id === undefined || !preview || uploadedPreviews.get(id)?.deref() === preview) return token;
+				if (id === undefined || !preview || uploadedPreviews.get(id)?.deref() === preview) {
+					return token;
+				}
 
 				// Upload only when a visible cell reaches the terminal, never during layout.
 				// Cached/off-screen transcript rows can therefore upload when first scrolled in.
@@ -131,15 +164,22 @@ export default function (pi: ExtensionAPI) {
 			try {
 				// Explicit IDs also delete virtual placements; delete-all-visible does not.
 				if (lastTerminal && ownedImageIds.size) {
-					const deletion = [...ownedImageIds].map((id) => wrapKitty(deleteKittyImage(id))).join("");
+					const deletion = [...ownedImageIds].map((id) => wrapImage(deleteKittyImage(id))).join("");
 					originalWrite.call(lastTerminal, deletion);
 				}
 			} finally {
-				if (Image.prototype.render === render) Image.prototype.render = originalRender;
-				if (ProcessTerminal.prototype.write === write) ProcessTerminal.prototype.write = originalWrite;
+				if (Image.prototype.render === render) {
+					Image.prototype.render = originalRender;
+				}
+				if (ProcessTerminal.prototype.write === write) {
+					ProcessTerminal.prototype.write = originalWrite;
+				}
 				if (process.env.PI_IMAGE_PROTOCOL === "kitty") {
-					if (previousProtocol === undefined) delete process.env.PI_IMAGE_PROTOCOL;
-					else process.env.PI_IMAGE_PROTOCOL = previousProtocol;
+					if (previousProtocol === undefined) {
+						delete process.env.PI_IMAGE_PROTOCOL;
+					} else {
+						process.env.PI_IMAGE_PROTOCOL = previousProtocol;
+					}
 				}
 				resetCapabilitiesCache();
 				previewsById.clear();
@@ -165,7 +205,7 @@ export default function (pi: ExtensionAPI) {
 		description: "Re-upload visible inline images if the terminal evicted them",
 		handler: async (_args, ctx) => {
 			if (!cleanup) {
-				ctx.ui.notify("Tmux image support is not active in this terminal.", "info");
+				ctx.ui.notify("Placeholder image support is not active in this terminal.", "info");
 				return;
 			}
 

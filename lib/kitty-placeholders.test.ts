@@ -115,6 +115,15 @@ test("virtual uploads preserve chunking, payloads, IDs, dimensions, and quiet mo
 	});
 });
 
+test("virtual uploads can retain native Kitty packets for forwarding terminals", () => {
+	const first = "\x1b_Ga=T,f=100,q=2,c=12,r=4,i=42,m=1;QUJD\x1b\\";
+	const last = "\x1b_Gm=0;REVG\x1b\\";
+	const output = virtualImageUpload(first + last, (sequence) => sequence);
+
+	assert.equal(output, first.replace("\x1b_G", "\x1b_GU=1,p=1,") + last);
+	assert.equal(output.includes("\x1bPtmux;"), false);
+});
+
 test("foreground parsing accepts semicolon and colon RGB forms", () => {
 	for (const sgr of ["\x1b[38;2;18;52;86m", "\x1b[38:2:18:52:86m", "\x1b[38:2::18:52:86m", "\x1b[38:2:0:18:52:86m"])
 		assert.equal(foregroundAfter(sgr, undefined), 0x123456);

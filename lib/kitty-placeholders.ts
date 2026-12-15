@@ -49,10 +49,16 @@ export function kittyImageSize(sequence: string) {
 	return isCellCount(columns) && isCellCount(rows) ? { columns, rows } : undefined;
 }
 
-export function virtualImageUpload(sequence: string) {
+export function virtualImageUpload(sequence: string, wrap: (sequence: string) => string = wrapKitty) {
 	// Reuse placement 1 on resize instead of accumulating virtual placements.
 	const virtual = sequence.replace("\x1b_G", "\x1b_GU=1,p=1,");
-	return virtual.replace(OUTPUT_TOKEN, (token) => (token.startsWith("\x1b_G") ? wrapKitty(token) : token));
+	return virtual.replace(OUTPUT_TOKEN, (token) => {
+		if (token.startsWith("\x1b_G")) {
+			return wrap(token);
+		}
+
+		return token;
+	});
 }
 
 export function placeholderRows(imageId: number, columns: number, rows: number) {
