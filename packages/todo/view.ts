@@ -4,14 +4,25 @@ import {
 	stripTerminalSequences,
 	truncateToWidth,
 	visibleWidth,
+	wrapTextWithAnsi,
 	type Component,
 	type TUI,
 	type TuiMouseEvent,
 } from "@earendil-works/pi-tui";
+// Overlays bypass Pi's layout pass, so use its internal renderer to paint the native scrollbar.
+import { renderLayoutFrame } from "@earendil-works/pi-tui/dist/layout.js";
 import type { Todo } from "./state.js";
 
 // Share this limit with the overlay so the bottom divider is never clipped.
-export const TODO_HEIGHT_PERCENT = 40;
+export const TODO_HEIGHT_PERCENT = 25;
+
+const MANUAL_SCROLL_PAUSE_MS = 1500;
+
+interface TaskRow {
+	taskId: string;
+	title?: { start: number; end: number };
+	description?: { start: number; end: number };
+}
 
 const STATUS = {
 	pending: { icon: "◇", color: "dim" },
@@ -47,6 +58,11 @@ export class TodoView implements Component {
 	private disposed = false;
 	private cachedWidth?: number;
 	private cachedLines?: string[];
+	private contentRows: TaskRow[] = [];
+	private renderedRows: (TaskRow | undefined)[] = [];
+	private hoveredId?: string;
+	private revealHover = false;
+	private lastWheelAt = -Infinity;
 	private readonly scroll: ScrollView;
 
 	constructor(
@@ -57,7 +73,13 @@ export class TodoView implements Component {
 		this.tasks = tasks;
 		this.scroll = new ScrollView(
 			{ render: (width) => this.taskLines(width), invalidate: () => this.invalidate() },
-			{ scrollbar: "hidden", overscroll: "contain" },
+			{
+				scrollbar: "hidden",
+				overscroll: "contain",
+				follow: "end",
+				scrollbarTrackStyle: (text) => this.ctx.ui.theme.fg("borderMuted", text),
+				scrollbarThumbStyle: (text) => this.ctx.ui.theme.fg("accent", text),
+			},
 		);
 	}
 
@@ -65,6 +87,9 @@ export class TodoView implements Component {
 		if (this.disposed || this.tasks === tasks) return;
 
 		this.tasks = tasks;
+		this.hoveredId = undefined;
+		// Only an active wheel gesture should suppress following task changes.
+		if (Date.now() - this.lastWheelAt >= MANUAL_SCROLL_PAUSE_MS) this.scroll.scrollToEnd();
 		this.invalidate();
 		this.tui.requestRender();
 	}
@@ -76,11 +101,17 @@ export class TodoView implements Component {
 
 	dispose() {
 		this.disposed = true;
+		this.renderedRows = [];
 		this.invalidate();
+	}
+
+	clearHover() {
+		this.setHover(undefined);
 	}
 
 	render(width: number): string[] {
 		const height = Math.max(0, Math.floor((this.tui.terminal.rows * TODO_HEIGHT_PERCENT) / 100));
+		this.renderedRows = [];
 		if (this.disposed || width <= 0 || height === 0) return [];
 
 		const theme = this.ctx.ui.theme;
@@ -89,21 +120,85 @@ export class TodoView implements Component {
 
 		const padding = height >= 5 ? [" ".repeat(width)] : [];
 		const viewportHeight = height - 2 - padding.length * 2;
-		const content = this.scroll.render(width);
-		this.scroll.updateLayout(content.length, viewportHeight, () => this.tui.requestRender());
-
+		const body = this.renderBody(width, viewportHeight);
 		const header = this.header(width);
-		const body = content.slice(this.scroll.scrollTop, this.scroll.scrollTop + viewportHeight);
+		this.renderedRows = [
+			undefined,
+			...padding.map(() => undefined),
+			...this.contentRows.slice(this.scroll.scrollTop, this.scroll.scrollTop + viewportHeight),
+			...padding.map(() => undefined),
+			undefined,
+		];
 
 		return [header, ...padding, ...body, ...padding, divider];
 	}
 
 	handleMouse(event: TuiMouseEvent) {
-		if (this.disposed || event.type !== "wheel") return;
+		if (this.disposed) return;
 
+		if (event.type === "move") {
+			const row = this.renderedRows[event.y];
+			const title = row?.title;
+			const description = row?.description;
+			const overTitle = title !== undefined && event.x >= title.start && event.x < title.end;
+			const overDescription =
+				row?.taskId === this.hoveredId &&
+				description !== undefined &&
+				event.x >= description.start &&
+				event.x < description.end;
+			this.setHover(overTitle || overDescription ? row?.taskId : undefined);
+			// Let the enclosing hover region track pointer leave without taking focus.
+			return;
+		}
+		if (event.type !== "wheel") return;
+
+		if (event.wheelDelta) this.lastWheelAt = Date.now();
+		this.clearHover();
 		this.scroll.scrollBy(event.wheelDelta ?? 0);
 		this.tui.requestRender();
 		return { handled: true, render: true };
+	}
+
+	private renderBody(width: number, height: number): string[] {
+		const content = this.taskLines(width);
+		const requestRender = () => this.tui.requestRender();
+		if (height <= 0 || content.length === 0) {
+			this.scroll.updateLayout(content.length, Math.max(0, height), requestRender);
+			this.revealHover = false;
+			return [];
+		}
+
+		const overflow = content.length > height && width > 1;
+		this.scroll.setScrollbar(overflow ? "always" : "hidden");
+		const bodyHeight = Math.min(height, content.length);
+		let frame = renderLayoutFrame(this.scroll, width, bodyHeight, requestRender);
+
+		if (this.revealHoveredTask()) {
+			frame = renderLayoutFrame(this.scroll, width, bodyHeight, requestRender, frame.renderCache);
+		}
+		return frame.lines;
+	}
+
+	private revealHoveredTask(): boolean {
+		const reveal = this.revealHover;
+		this.revealHover = false;
+		if (!reveal || !this.hoveredId || this.scroll.viewportHeight <= 1) return false;
+
+		const taskIds = this.contentRows.map((row) => row.taskId);
+		const start = taskIds.indexOf(this.hoveredId);
+		const end = Math.min(taskIds.lastIndexOf(this.hoveredId), start + this.scroll.viewportHeight - 1);
+		if (end < this.scroll.scrollTop + this.scroll.viewportHeight) return false;
+
+		this.scroll.scrollTo(end - this.scroll.viewportHeight + 1);
+		return true;
+	}
+
+	private setHover(id: string | undefined) {
+		if (this.disposed || this.hoveredId === id) return;
+		this.hoveredId = id;
+		this.revealHover = id !== undefined;
+		this.invalidate();
+		this.tui.requestRender();
 	}
 
 	private header(width: number): string {
@@ -127,6 +222,7 @@ export class TodoView implements Component {
 
 		const theme = this.ctx.ui.theme;
 		const lines: string[] = [];
+		this.contentRows = [];
 		let idWidth = 2;
 		for (const task of this.tasks) {
 			idWidth = Math.max(idWidth, task.id.length);
@@ -138,9 +234,32 @@ export class TodoView implements Component {
 			const id = theme.fg("dim", task.id.padStart(idWidth));
 			const prefix = `  ${icon} ${id}  `;
 
-			const titleWidth = Math.max(0, width - visibleWidth(prefix) - 2);
+			const titleStart = visibleWidth(prefix);
+			const titleWidth = Math.max(0, width - titleStart - 2);
 			const title = truncateToWidth(taskTitle(theme, task), titleWidth);
 			lines.push(padLine(prefix + title, width));
+			this.contentRows.push({
+				taskId: task.id,
+				title: { start: titleStart, end: titleStart + visibleWidth(title) },
+			});
+
+			if (task.id === this.hoveredId && task.description && titleWidth > 0) {
+				const description = singleLine(task.description);
+				const wrapped = wrapTextWithAnsi(description, titleWidth);
+				const detailLines = wrapped.slice(0, 3);
+				if (wrapped.length > detailLines.length) {
+					const last = detailLines.length - 1;
+					detailLines[last] = truncateToWidth(detailLines[last] + "…", titleWidth);
+				}
+				const indent = " ".repeat(visibleWidth(prefix));
+				for (const detail of detailLines) {
+					lines.push(padLine(indent + theme.fg("muted", detail), width));
+					this.contentRows.push({
+						taskId: task.id,
+						description: { start: titleStart, end: titleStart + visibleWidth(detail) },
+					});
+				}
+			}
 		}
 
 		this.cachedWidth = width;

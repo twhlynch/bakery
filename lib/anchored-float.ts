@@ -40,6 +40,8 @@ export type AnchoredFloatOptions = {
 	render: (state: FloatState, theme: Theme) => string | undefined;
 	/** Called on left-click over the float. Return false to skip rerendering. */
 	onClick?: () => boolean | void;
+	/** Called when the pointer enters or leaves this region. */
+	onHoverChange?: (hovered: boolean) => void;
 };
 
 export class AnchoredFloat implements Component {
@@ -64,8 +66,10 @@ export class AnchoredFloat implements Component {
 
 	setHover(hovered: boolean, floatHovered: boolean) {
 		if (this.hovered === hovered && this.floatHovered === floatHovered) return false;
+		const hoverChanged = this.hovered !== hovered;
 		this.hovered = hovered;
 		this.floatHovered = floatHovered;
+		if (hoverChanged) this.options.onHoverChange?.(hovered);
 		this.cache = undefined;
 		return true;
 	}

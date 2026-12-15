@@ -19,7 +19,8 @@ interface View {
 	close(): void;
 	options: {
 		overlay: boolean;
-		overlayOptions: { anchor: string; nonCapturing: boolean; width: string; margin: number };
+		overlayOptions: { anchor: string; nonCapturing: boolean; width: string; margin: number; maxHeight: string };
+		blocked?: unknown;
 	};
 }
 
@@ -28,7 +29,7 @@ function createFixture(initial: SessionEntry[] = [], mode: ExtensionContext["mod
 	let tool: ToolDefinition;
 	let toggle: (args: string, ctx: ExtensionContext) => Promise<void>;
 	let failWrites = false;
-	const handlers = new Map<string, Handler>();
+	const handlers = new Map<string, Handler[]>();
 	const views: View[] = [];
 	const notices: string[] = [];
 	const theme = {
@@ -45,6 +46,9 @@ function createFixture(initial: SessionEntry[] = [], mode: ExtensionContext["mod
 		ui: {
 			theme,
 			notify: (message: string) => notices.push(message),
+			setWidget(_id: string, factory: (tui: TUI, theme: unknown) => Component) {
+				factory(tui, theme);
+			},
 			custom(
 				factory: (tui: TUI, theme: unknown, keys: KeybindingsManager, done: () => void) => View["component"],
 				options: View["options"],
@@ -70,7 +74,9 @@ function createFixture(initial: SessionEntry[] = [], mode: ExtensionContext["mod
 
 	const pi = {
 		on(event: string, handler: Handler) {
-			handlers.set(event, handler);
+			const list = handlers.get(event) ?? [];
+			list.push(handler);
+			handlers.set(event, list);
 		},
 		registerTool(definition: ToolDefinition) {
 			tool = definition;
@@ -93,7 +99,9 @@ function createFixture(initial: SessionEntry[] = [], mode: ExtensionContext["mod
 	} as unknown as ExtensionAPI;
 	todo(pi);
 
-	const emit = (name: string) => handlers.get(name)?.({}, ctx);
+	const emit = (name: string) => {
+		for (const handler of handlers.get(name) ?? []) handler({}, ctx);
+	};
 	emit("session_start");
 
 	function execute(input: TodoInput, signal = new AbortController().signal) {
@@ -115,6 +123,7 @@ function createFixture(initial: SessionEntry[] = [], mode: ExtensionContext["mod
 		execute,
 		run,
 		entries: () => structuredClone(branch),
+		tool: () => tool,
 		setBranch(entries: SessionEntry[]) {
 			branch = structuredClone(entries);
 		},
@@ -184,6 +193,8 @@ test("shows a live, non-capturing top popup and closes it when the list is clear
 		assert.equal(fixture.views[0].options.overlayOptions.nonCapturing, true);
 		assert.equal(fixture.views[0].options.overlayOptions.width, "100%");
 		assert.equal(fixture.views[0].options.overlayOptions.margin, 0);
+		assert.equal(fixture.views[0].options.overlayOptions.maxHeight, "25%");
+		assert.equal(fixture.views[0].options.blocked, undefined);
 		assert.ok(fixture.lines().startsWith("  0/1 completed"));
 		assert.match(fixture.lines().split("\n").at(-1)!, /^─+$/);
 		assert.doesNotMatch(fixture.lines(), /[╭╮╰╯│]/);
@@ -205,6 +216,56 @@ test("shows a live, non-capturing top popup and closes it when the list is clear
 
 		await fixture.run({ action: "clear" });
 		assert.equal(fixture.views[1].closed, true);
+	} finally {
+		fixture.emit("session_shutdown");
+	}
+});
+
+test("todo guidance asks the agent to clean up old tasks as it works", () => {
+	const fixture = createFixture();
+	try {
+		assert.match(fixture.tool().description, /delete old completed or obsolete tasks as you go/);
+		assert.match(fixture.tool().promptGuidelines?.join(" ") ?? "", /delete old completed or obsolete tasks/);
+	} finally {
+		fixture.emit("session_shutdown");
+	}
+});
+
+test("the first agent-created task opens the panel by default and explicit hiding is respected", async () => {
+	const fixture = createFixture();
+	try {
+		await fixture.run({ action: "create", title: "First", description: "Hover details" });
+		assert.equal(fixture.views.length, 1);
+		assert.equal(fixture.views[0].closed, false);
+		const view = fixture.views[0];
+		const lines = view.component.render(80).map(stripTerminalSequences);
+		const row = lines.findIndex((line) => line.includes("First"));
+		const titleStart = lines[row].indexOf("First");
+		const result = view.component.handleMouse?.({
+			type: "move",
+			button: "none",
+			x: titleStart,
+			y: row,
+			screenX: titleStart,
+			screenY: row,
+			width: 80,
+			height: lines.length,
+			shift: false,
+			alt: false,
+			ctrl: false,
+		});
+		assert.equal(result?.focus, undefined);
+		assert.ok(fixture.lines().includes("Hover details"));
+		assert.equal(view.options.overlayOptions.nonCapturing, true);
+		assert.equal(view.options.blocked, undefined);
+
+		await fixture.toggle();
+		await fixture.run({ action: "create", title: "Second" });
+		assert.equal(fixture.views.length, 1);
+		assert.equal(view.closed, true);
+		await fixture.toggle();
+		assert.equal(fixture.views.length, 2);
+		assert.ok(fixture.lines().includes("Second"));
 	} finally {
 		fixture.emit("session_shutdown");
 	}

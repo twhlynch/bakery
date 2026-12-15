@@ -1,4 +1,5 @@
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { AnchoredFloatHost } from "../../lib/anchored-float.js";
 import type { Todo } from "./state.js";
 import { TODO_HEIGHT_PERCENT, TodoView } from "./view.js";
 
@@ -12,6 +13,8 @@ export class TodoPanel {
 	private enabled = true;
 	private disposed = false;
 	private view?: PanelView;
+
+	constructor(private readonly hover: AnchoredFloatHost) {}
 
 	update(ctx: ExtensionContext, tasks: readonly Todo[]) {
 		if (this.disposed) return;
@@ -70,7 +73,19 @@ export class TodoPanel {
 						done();
 					}
 
-					return view.component;
+					const component = view.component;
+					const region = this.hover.anchor(component, {
+						render: () => undefined,
+						onHoverChange: (hovered) => {
+							if (!hovered) component.clearHover();
+						},
+					});
+					return {
+						render: (width) => region.render(width),
+						handleMouse: (event) => region.handleMouse(event),
+						invalidate: () => region.invalidate(),
+						dispose: () => component.dispose(),
+					};
 				},
 				{
 					overlay: true,

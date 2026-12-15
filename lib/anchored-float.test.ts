@@ -255,6 +255,31 @@ test("host clears hover only when pointer motion leaves all float regions", () =
 	}
 });
 
+test("passive hover regions report enter and leave without requesting keyboard focus", () => {
+	const f = fixture();
+	const changes: boolean[] = [];
+	try {
+		const region = f.host.anchor(child(), {
+			render: () => undefined,
+			onHoverChange: (hovered) => changes.push(hovered),
+		});
+		f.route(() => {
+			const result = region.handleMouse(mouse("move", 5, 1));
+			assert.equal(result?.handled, true);
+			assert.equal(result?.focus, undefined);
+		});
+		f.tui.handleMouseEvent({ button: 35, x: 5, y: 1, release: false });
+		f.tui.handleMouseEvent({ button: 35, x: 6, y: 1, release: false });
+		assert.deepEqual(changes, [true]);
+
+		f.route();
+		f.tui.handleMouseEvent({ button: 35, x: 0, y: 0, release: false });
+		assert.deepEqual(changes, [true, false]);
+	} finally {
+		f.close();
+	}
+});
+
 test("theme changes use current colors and shutdown restores the original mouse handler", () => {
 	const f = fixture();
 	const source = child();
