@@ -13,6 +13,7 @@
 			"./packages/input-history/index.ts",
 			"./packages/thinking/index.ts",
 			"./packages/thinking-timer/index.ts",
+			"./packages/docs-tool/index.ts",
 			"./packages/copy-button/index.ts",
 			"./packages/delta/index.ts",
 			"./packages/bash-highlight/index.ts",

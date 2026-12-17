@@ -27,6 +27,7 @@ Collection of Pi extensions.
 | [input-history](#input-history)             | Session-local message and command history |
 | [thinking](#thinking)                       | Random "Thinking" spinner messages        |
 | [thinking-timer](#thinking-timer)           | Elapsed request timer                     |
+| [docs-tool](#docs-tool)                     | Hide Pi docs behind a tool call           |
 | [copy-button](#copy-button)                 | Message and code-block copy buttons       |
 | [delta](#delta)                             | Edit tool patch rendering                 |
 | [bash-highlight](#bash-highlight)           | Shell highlighting and embedded languages |
@@ -77,6 +78,11 @@ Random Claude-like thinking messages each turn instead of the default
 ### thinking-timer
 
 Displays total request time beside the spinner, including tools and retries.
+
+### docs-tool
+
+Keeps pi's `<docs>` section out of the system prompt and serves it through a
+`pi_docs` tool call instead.
 
 ### copy-button
 
