@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { realpathSync } from "node:fs";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { RenderQueue, runFormatter } from "./async-render.js";
@@ -139,7 +140,8 @@ test("formatter writes stdin, uses cwd, and strips erases but preserves colors a
 		"\x1b[2K\x1b[31mhello\x1b[0m \n",
 		{ cwd: "/tmp", signal: new AbortController().signal },
 	);
-	assert.equal(output, "\x1b[31mhello\x1b[0m \n/tmp");
+	// The child reports its canonical cwd; /tmp is a symlink on macOS.
+	assert.equal(output, `\x1b[31mhello\x1b[0m \n${realpathSync("/tmp")}`);
 });
 
 test("formatter retains only requested line-fill escapes for downstream parsing", async () => {
