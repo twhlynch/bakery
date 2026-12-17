@@ -9,8 +9,6 @@ import {
 	type TUI,
 	type TuiMouseEvent,
 } from "@earendil-works/pi-tui";
-// Overlays bypass Pi's layout pass, so use its internal renderer to paint the native scrollbar.
-import { renderLayoutFrame } from "@earendil-works/pi-tui/dist/layout.js";
 import type { Todo } from "./state.js";
 
 // Share this limit with the overlay so the bottom divider is never clipped.
@@ -171,26 +169,62 @@ export class TodoView implements Component {
 		const overflow = content.length > height && width > 1;
 		this.scroll.setScrollbar(overflow ? "always" : "hidden");
 		const bodyHeight = Math.min(height, content.length);
-		let frame = renderLayoutFrame(this.scroll, width, bodyHeight, requestRender);
 
-		if (this.revealHoveredTask()) {
-			frame = renderLayoutFrame(this.scroll, width, bodyHeight, requestRender, frame.renderCache);
+		// Overlays are composited outside Pi's layout pass, so drive the scroll
+		// state and slice the visible frame here the way renderLayoutFrame would.
+		const contentWidth = this.scroll.getContentWidth(width);
+		const scrollContent = this.taskLines(contentWidth);
+		this.scroll.updateLayout(scrollContent.length, bodyHeight, requestRender);
+		this.revealHoveredTask();
+
+		const start = this.scroll.scrollTop;
+		const rows: string[] = [];
+		for (let row = 0; row < bodyHeight; row++) {
+			rows.push(scrollContent[start + row] ?? "");
 		}
-		return frame.lines;
+		if (overflow) {
+			this.paintScrollbar(rows, scrollContent.length, width);
+		}
+		return rows;
 	}
 
-	private revealHoveredTask(): boolean {
+	/** Draw the scrollbar column into the frame, matching Pi's layout renderer. */
+	private paintScrollbar(rows: string[], contentHeight: number, width: number): void {
+		const trackHeight = rows.length;
+		const minThumbHeight = Math.min(2, trackHeight);
+		const thumbHeight = Math.max(
+			minThumbHeight,
+			Math.min(trackHeight, Math.round((trackHeight * trackHeight) / contentHeight)),
+		);
+		const maxScrollTop = Math.max(0, contentHeight - trackHeight);
+		const maxThumbTop = trackHeight - thumbHeight;
+		const thumbTop = maxScrollTop === 0 ? 0 : Math.round((this.scroll.scrollTop / maxScrollTop) * maxThumbTop);
+
+		for (let row = 0; row < trackHeight; row++) {
+			const isThumb = row >= thumbTop && row < thumbTop + thumbHeight;
+			const cell = isThumb
+				? this.scroll.scrollbarThumbStyle(this.scroll.isScrollbarActive ? "█" : "┃")
+				: this.scroll.scrollbarTrackStyle("│");
+			// Reset styling and close any link before the cell, as pi does.
+			rows[row] = `${padLine(rows[row], width - 1)}\x1b[0m\x1b]8;;\x07${cell}`;
+		}
+	}
+
+	private revealHoveredTask(): void {
 		const reveal = this.revealHover;
 		this.revealHover = false;
-		if (!reveal || !this.hoveredId || this.scroll.viewportHeight <= 1) return false;
+		if (!reveal || !this.hoveredId || this.scroll.viewportHeight <= 1) {
+			return;
+		}
 
 		const taskIds = this.contentRows.map((row) => row.taskId);
 		const start = taskIds.indexOf(this.hoveredId);
 		const end = Math.min(taskIds.lastIndexOf(this.hoveredId), start + this.scroll.viewportHeight - 1);
-		if (end < this.scroll.scrollTop + this.scroll.viewportHeight) return false;
+		if (end < this.scroll.scrollTop + this.scroll.viewportHeight) {
+			return;
+		}
 
 		this.scroll.scrollTo(end - this.scroll.viewportHeight + 1);
-		return true;
 	}
 
 	private setHover(id: string | undefined) {
