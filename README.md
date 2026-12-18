@@ -35,6 +35,7 @@ Collection of Pi extensions.
 | [context-tokens](#context-tokens)           | Context usage as token counts             |
 | [btw](#btw)                                 | Ephemeral background side questions       |
 | [todo](#todo)                               | Session todos with a live popup           |
+| [caffeinate](#caffeinate)                   | Keep the Mac awake while the agent works  |
 
 ### cd
 
@@ -126,3 +127,10 @@ a popup window.
 ### todo
 
 `todo` tool for session local task management and `/todos` UI.
+
+### caffeinate
+
+Runs `caffeinate -udim` while the agent is working so sleep cannot interrupt a
+request.
+
+> Requires macOS `caffeinate`.
