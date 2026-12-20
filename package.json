@@ -21,7 +21,8 @@
 			"./packages/context-tokens/index.ts",
 			"./packages/btw/index.ts",
 			"./packages/todo/index.ts",
-			"./packages/caffeinate/index.ts"
+			"./packages/caffeinate/index.ts",
+			"./packages/run-timestamps/index.ts"
 		]
 	},
 	"peerDependencies": {

@@ -36,6 +36,7 @@ Collection of Pi extensions.
 | [btw](#btw)                                 | Ephemeral background side questions       |
 | [todo](#todo)                               | Session todos with a live popup           |
 | [caffeinate](#caffeinate)                   | Keep the Mac awake while the agent works  |
+| [run-timestamps](#run-timestamps)           | Timestamp and duration after every run    |
 
 ### cd
 
@@ -134,3 +135,7 @@ Runs `caffeinate -udim` while the agent is working so sleep cannot interrupt a
 request.
 
 > Requires macOS `caffeinate`.
+
+### run-timestamps
+
+Adds a `HH:MM:SS · took 0:12` line in the message history after every run.
