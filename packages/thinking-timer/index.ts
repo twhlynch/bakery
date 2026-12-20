@@ -1,6 +1,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Loader } from "@earendil-works/pi-tui";
-import { formatElapsed, type WorkingTimerOptions, WorkingTimer } from "./timer.js";
+import { formatElapsed } from "../../lib/time.js";
+import { RunTimer, type RunTimerOptions } from "../../lib/run-timer.js";
 
 type WorkingLoader = Loader & { kind?: string };
 type LoaderInternals = { getRenderedIndicator(this: WorkingLoader): string };
@@ -10,8 +11,8 @@ type LoaderInternals = { getRenderedIndicator(this: WorkingLoader): string };
  * taking the `setWorkingMessage` slot so the native spinner keeps animating
  * and other extensions' messages stay visible.
  */
-export function registerThinkingTimer(pi: ExtensionAPI, options: WorkingTimerOptions = {}): void {
-	const timer = new WorkingTimer(options);
+export function registerThinkingTimer(pi: ExtensionAPI, options: RunTimerOptions = {}): void {
+	const timer = new RunTimer(options);
 	let context: ExtensionContext | undefined;
 
 	const prototype = Loader.prototype as unknown as LoaderInternals;

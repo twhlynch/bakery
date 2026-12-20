@@ -1,29 +1,20 @@
-/** Elapsed request time as `m:ss`, or `h:mm:ss` past the hour. */
-export function formatElapsed(milliseconds: number): string {
-	const totalSeconds = Math.floor(milliseconds / 1000);
-	const seconds = String(totalSeconds % 60).padStart(2, "0");
-	const minutes = Math.floor(totalSeconds / 60);
-	if (minutes < 60) return `${minutes}:${seconds}`;
-	return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${seconds}`;
-}
-
-export interface WorkingTimerOptions {
+export interface RunTimerOptions {
 	/** Clock, injectable for tests. */
 	now?: () => number;
 }
 
 /**
- * Elapsed-time state behind the spinner clock. One run spans `before_agent_start`
- * through `agent_settled`; `agent_end` fires per loop iteration and does not end
- * it. The clock starts at the prompt submission when one was seen, because the
+ * Elapsed-time state for one run. A run spans `before_agent_start` through
+ * `agent_settled`; `agent_end` fires per loop iteration and does not end it.
+ * The clock starts at the prompt submission when one was seen, because the
  * user waits from the keystroke, not from the request.
  */
-export class WorkingTimer {
+export class RunTimer {
 	private readonly now: () => number;
 	private submittedAt: number | undefined;
 	private startedAt: number | undefined;
 
-	constructor(options: WorkingTimerOptions = {}) {
+	constructor(options: RunTimerOptions = {}) {
 		this.now = options.now ?? (() => performance.now());
 	}
 
