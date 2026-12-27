@@ -33,6 +33,7 @@ Collection of Pi extensions.
 | [bash-highlight](#bash-highlight)           | Shell highlighting and embedded languages |
 | [tmux-images](#tmux-images)                 | Inline Kitty images in tmux               |
 | [context-tokens](#context-tokens)           | Context usage as token counts             |
+| [context-estimate](#context-estimate)       | Estimated context tokens after compaction |
 | [btw](#btw)                                 | Ephemeral background side questions       |
 | [todo](#todo)                               | Session todos with a live popup           |
 | [caffeinate](#caffeinate)                   | Keep the Mac awake while the agent works  |
@@ -119,6 +120,11 @@ Fixes images not working within tmux with cell placeholders.
 
 Shows used context tokens in the footer, e.g. `128k/200k` instead of
 `64.0%/200k`.
+
+### context-estimate
+
+Replace post-compaction `?` context tokens with a `~` prefixed estimate.
+e.g. `~12k/200k`.
 
 ### btw
 
