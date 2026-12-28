@@ -25,7 +25,8 @@
 			"./packages/caffeinate/index.ts",
 			"./packages/run-timestamps/index.ts",
 			"./packages/reload-agent/index.ts",
-			"./packages/resume-latest/index.ts"
+			"./packages/resume-latest/index.ts",
+			"./packages/sandbox-status/index.ts"
 		]
 	},
 	"peerDependencies": {

@@ -40,6 +40,7 @@ Collection of Pi extensions.
 | [run-timestamps](#run-timestamps)           | Timestamp and duration after every run    |
 | [reload-agent](#reload-agent)               | Allow agents to reload Pi                 |
 | [resume-latest](#resume-latest)             | Resume the last-used other session        |
+| [sandbox-status](#sandbox-status)           | Remove the `🔒` from pi-sandbox's status  |
 
 ### cd
 
@@ -162,3 +163,7 @@ turn. Is off by default unless enabled by in `settings.json`:
 ### resume-latest
 
 `/resume-latest` to immediately resume the last-used session.
+
+### sandbox-status
+
+Removes the `🔒` from pi-sandbox's `🔒 Sandbox: ...` footer status.
