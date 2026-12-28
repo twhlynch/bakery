@@ -38,6 +38,7 @@ Collection of Pi extensions.
 | [todo](#todo)                               | Session todos with a live popup           |
 | [caffeinate](#caffeinate)                   | Keep the Mac awake while the agent works  |
 | [run-timestamps](#run-timestamps)           | Timestamp and duration after every run    |
+| [reload-agent](#reload-agent)               | Allow agents to reload Pi                 |
 
 ### cd
 
@@ -145,3 +146,14 @@ request.
 ### run-timestamps
 
 Adds a `HH:MM:SS · took 0:12` line in the message history after every run.
+
+### reload-agent
+
+`/reload-agent on|off|status` allows agents to reload Pi at the end of the
+turn. Is off by default unless enabled by in `settings.json`:
+
+```json
+{
+	"reloadAgent": { "allowByDefault": true }
+}
+```

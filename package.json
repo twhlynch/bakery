@@ -23,7 +23,8 @@
 			"./packages/btw/index.ts",
 			"./packages/todo/index.ts",
 			"./packages/caffeinate/index.ts",
-			"./packages/run-timestamps/index.ts"
+			"./packages/run-timestamps/index.ts",
+			"./packages/reload-agent/index.ts"
 		]
 	},
 	"peerDependencies": {
