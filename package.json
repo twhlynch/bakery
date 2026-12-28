@@ -26,7 +26,8 @@
 			"./packages/run-timestamps/index.ts",
 			"./packages/reload-agent/index.ts",
 			"./packages/resume-latest/index.ts",
-			"./packages/sandbox-status/index.ts"
+			"./packages/sandbox-status/index.ts",
+			"./packages/continue-failed/index.ts"
 		]
 	},
 	"peerDependencies": {

@@ -41,6 +41,7 @@ Collection of Pi extensions.
 | [reload-agent](#reload-agent)               | Allow agents to reload Pi                 |
 | [resume-latest](#resume-latest)             | Resume the last-used other session        |
 | [sandbox-status](#sandbox-status)           | Remove the `🔒` from pi-sandbox's status  |
+| [continue-failed](#continue-failed)         | Continue aborted thinking                 |
 
 ### cd
 
@@ -167,3 +168,8 @@ turn. Is off by default unless enabled by in `settings.json`:
 ### sandbox-status
 
 Removes the `🔒` from pi-sandbox's `🔒 Sandbox: ...` footer status.
+
+### continue-failed
+
+`/continue` to resume with a hidden message. `/continue <instruction>` sends an
+instruction, and preserved thinking from the interrupted response.
