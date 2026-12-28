@@ -8,6 +8,8 @@ import { formatTokens } from "../../lib/format-tokens.js";
 import { stampOriginalRender, unwrapStaleWrappers } from "../../lib/footer-wrapper.js";
 import { estimateContextTokens } from "./estimate.js";
 
+const OWNER = Symbol.for("bakery.contextEstimateOwner");
+
 // Pi types the footer session/stats as private; cast narrowly, guard each access.
 type SessionEntries = Parameters<typeof buildSessionContext>[0];
 
@@ -25,8 +27,6 @@ interface FooterInternals {
 	getSessionStats?(): { contextUsage?: ContextUsage } | undefined;
 	session?: FooterSessionInternals;
 }
-
-const ORIGINAL_RENDER_TAG = Symbol("bakery.contextEstimateOriginalRender");
 
 interface CachedEstimate {
 	sessionId: string | undefined;
@@ -66,7 +66,7 @@ function matchesCachedEstimate(
 export function registerContextEstimate(pi: ExtensionAPI): void {
 	const prototype = FooterComponent.prototype;
 
-	unwrapStaleWrappers(prototype, ORIGINAL_RENDER_TAG);
+	unwrapStaleWrappers(prototype, OWNER);
 
 	const originalRender = prototype.render;
 	let enabled = true;
@@ -154,7 +154,15 @@ export function registerContextEstimate(pi: ExtensionAPI): void {
 		});
 	};
 
-	stampOriginalRender(patchedRender, originalRender, ORIGINAL_RENDER_TAG);
+	stampOriginalRender(
+		patchedRender,
+		originalRender,
+		OWNER,
+		() => !enabled,
+		() => {
+			enabled = false;
+		},
+	);
 	prototype.render = patchedRender;
 
 	pi.on("session_shutdown", () => {

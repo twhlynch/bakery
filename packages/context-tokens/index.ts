@@ -2,14 +2,14 @@ import { type ContextUsage, type ExtensionAPI, FooterComponent } from "@earendil
 import { formatTokens } from "../../lib/format-tokens.js";
 import { stampOriginalRender, unwrapStaleWrappers } from "../../lib/footer-wrapper.js";
 
-type FooterInternals = { getSessionStats?(): { contextUsage?: ContextUsage } | undefined };
+const OWNER = Symbol.for("bakery.contextTokensOwner");
 
-const ORIGINAL_RENDER_TAG = Symbol("bakery.contextTokensOriginalRender");
+type FooterInternals = { getSessionStats?(): { contextUsage?: ContextUsage } | undefined };
 
 export default function (pi: ExtensionAPI) {
 	const prototype = FooterComponent.prototype;
 
-	unwrapStaleWrappers(prototype, ORIGINAL_RENDER_TAG);
+	unwrapStaleWrappers(prototype, OWNER);
 
 	const originalRender = prototype.render;
 	let enabled = true;
@@ -51,7 +51,15 @@ export default function (pi: ExtensionAPI) {
 		});
 	};
 
-	stampOriginalRender(render, originalRender, ORIGINAL_RENDER_TAG);
+	stampOriginalRender(
+		render,
+		originalRender,
+		OWNER,
+		() => !enabled,
+		() => {
+			enabled = false;
+		},
+	);
 	prototype.render = render;
 
 	pi.on("session_shutdown", () => {
