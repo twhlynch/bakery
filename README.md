@@ -39,6 +39,7 @@ Collection of Pi extensions.
 | [caffeinate](#caffeinate)                   | Keep the Mac awake while the agent works  |
 | [run-timestamps](#run-timestamps)           | Timestamp and duration after every run    |
 | [reload-agent](#reload-agent)               | Allow agents to reload Pi                 |
+| [resume-latest](#resume-latest)             | Resume the last-used other session        |
 
 ### cd
 
@@ -157,3 +158,7 @@ turn. Is off by default unless enabled by in `settings.json`:
 	"reloadAgent": { "allowByDefault": true }
 }
 ```
+
+### resume-latest
+
+`/resume-latest` to immediately resume the last-used session.
